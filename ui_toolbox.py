@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'ToolBox.ui'
+# Form implementation generated from reading ui file '.\ToolBox.ui'
 #
 # Created by: PyQt5 UI code generator 5.15.10
 #
@@ -165,6 +165,15 @@ class Ui_ToolBox(object):
         self.UtilsShareHubButton = QtWidgets.QPushButton(ToolBox)
         self.UtilsShareHubButton.setGeometry(QtCore.QRect(150, 570, 101, 41))
         self.UtilsShareHubButton.setObjectName("UtilsShareHubButton")
+        self.UtilsVersionSelectLabel = QtWidgets.QLabel(ToolBox)
+        self.UtilsVersionSelectLabel.setGeometry(QtCore.QRect(10, 630, 91, 31))
+        self.UtilsVersionSelectLabel.setObjectName("UtilsVersionSelectLabel")
+        self.UtilsVersionSelectComboBox = QtWidgets.QComboBox(ToolBox)
+        self.UtilsVersionSelectComboBox.setGeometry(QtCore.QRect(100, 631, 131, 31))
+        self.UtilsVersionSelectComboBox.setObjectName("UtilsVersionSelectComboBox")
+        self.UtilsVersionSelectComboBox.addItem("")
+        self.UtilsVersionSelectComboBox.addItem("")
+        self.UtilsVersionSelectComboBox.addItem("")
 
         self.retranslateUi(ToolBox)
         QtCore.QMetaObject.connectSlotsByName(ToolBox)
@@ -205,6 +214,11 @@ class Ui_ToolBox(object):
         self.UtilsUpdateButton.setText(_translate("ToolBox", "检查更新"))
         self.UtilsAuthorButton.setText(_translate("ToolBox", "神秘内容"))
         self.UtilsShareHubButton.setText(_translate("ToolBox", "设计工坊"))
+        self.UtilsVersionSelectLabel.setText(_translate("ToolBox", "指令风格："))
+        self.UtilsVersionSelectComboBox.setCurrentText(_translate("ToolBox", "1.13+"))
+        self.UtilsVersionSelectComboBox.setItemText(0, _translate("ToolBox", "1.8+"))
+        self.UtilsVersionSelectComboBox.setItemText(1, _translate("ToolBox", "1.13+"))
+        self.UtilsVersionSelectComboBox.setItemText(2, _translate("ToolBox", "1.20.5+"))
 
 
 if __name__ == "__main__":

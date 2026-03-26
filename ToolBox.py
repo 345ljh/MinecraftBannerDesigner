@@ -56,10 +56,12 @@ class ToolBox(QWidget):
             self.ui.DesignLabel, self.ui.DesignNameHintLabel, self.ui.DesignNameText, self.ui.DesignSelectHintLabel, self.ui.DesignSelectComboBox, self.ui.DesignSearchButton, self.ui.DesignSelectButton, self.ui.DesignRowHintLabel, self.ui.DesignRowSpinBox, self.ui.DesignColumnHintLabel, self.ui.DesignColumnSpinBox,
             self.ui.ViewLabel, self.ui.ViewPaddingCheckBox, self.ui.ViewZoomLabel, self.ui.ViewZoomUpButton, self.ui.ViewZoomDownButton, self.ui.ViewRealtimeDisplayCheckBox,
             self.ui.ViewBackgroundColorLabel, self.ui.ViewBackgroundRedSchollbar, self.ui.ViewBackgroundGreenSchollbar, self.ui.ViewBackgroundBlueSchollbar,
-            self.ui.UtilsLabel, self.ui.UtilsDyeCalcButton, self.ui.UtilsGenCommandButton, self.ui.UtilsShortCutButton, self.ui.UtilsAuthorButton, self.ui.UtilsUpdateButton, self.ui.UtilsShareHubButton,
+            self.ui.UtilsLabel, self.ui.UtilsDyeCalcButton, self.ui.UtilsGenCommandButton, self.ui.UtilsShortCutButton, self.ui.UtilsAuthorButton, self.ui.UtilsUpdateButton, self.ui.UtilsShareHubButton, self.ui.UtilsVersionSelectLabel, self.ui.UtilsVersionSelectComboBox,
             self.ui.KeyShow
         ]
         self.adaptive_manager = AdaptiveManager.AdaptiveManager(self, self.adaptive_components)
+
+        self.ui.UtilsVersionSelectComboBox.setCurrentIndex(1)
         
     def resizeEvent(self, a0):
         super().resizeEvent(a0)
@@ -277,47 +279,91 @@ class ToolBox(QWidget):
         generated_num = 0
         isover6 = False  # 是否有>6次染色的旗帜
 
-        for i in range(DataStorage.get_instance().current_design_size[0] - 1):
-            _i = DataStorage.get_instance().current_design_size[0] - i - 1
-            for j in range(DataStorage.get_instance().current_design_size[1]):
-                # 旗帜属性    
-                if f"{_i}:{j}" not in DataStorage.get_instance().current_design_patterns:
-                    continue
-                now_banner = DataStorage.get_instance().current_design_patterns[f"{_i}:{j}"].split(":")
-                if(len(now_banner) > 13):
-                    isover6 = True
+        if self.ui.UtilsVersionSelectComboBox.currentIndex() == 0:  # 1.8~1.13
+            for i in range(DataStorage.get_instance().current_design_size[0] - 1):
+                _i = DataStorage.get_instance().current_design_size[0] - i - 1
+                for j in range(DataStorage.get_instance().current_design_size[1]):
+                    # 旗帜属性    
+                    if f"{_i}:{j}" not in DataStorage.get_instance().current_design_patterns:
+                        continue
+                    now_banner = DataStorage.get_instance().current_design_patterns[f"{_i}:{j}"].split(":")
+                    if(len(now_banner) > 13):
+                        isover6 = True
 
-                if now_banner[0] != "16":
-                    if generated_num % 27 == 0:
-                        # 指令前缀, 缩进似乎会影响指令执行, 因此不缩进不换行
-                        command += f'''/give @p minecraft:chest{{display: {{Name: '{{"text":"{DataStorage.get_instance().current_design_name}","color":"gold"}}'}},BlockEntityTag:{{Items:['''
+                    if now_banner[0] != "16":
+                        if generated_num % 27 == 0:
+                            # 指令前缀, 缩进似乎会影响指令执行, 因此不缩进不换行
+                            command += f'''/give @p minecraft:chest 1 0 {{display: {{Name: "{DataStorage.get_instance().current_design_name}"}},BlockEntityTag:{{Items:['''
 
-                    command += f'''{{Slot:{generated_num % 27}b,id:"minecraft:{pattern.color_name[int(now_banner[0])]}_banner",Count:1b,tag:{{display: {{Name: '{{"text":"{_i}_{j}"}}'}},'''
+                        command += f'''{{Slot:{generated_num % 27}b,id:"minecraft:banner",Damage:{15 - int(now_banner[0])}s,Count:1b,tag:{{display: {{Name: "{_i}_{j}"}},'''
 
-                    # 判断是否需要添加图案
-                    if not all(x == '0' for x in now_banner[1::2]):
+                        # 判断是否需要添加图案
+                        if not all(x == '0' for x in now_banner[1::2]):
 
-                        command += f'''BlockEntityTag:{{Patterns:['''
+                            command += f'''BlockEntityTag:{{Patterns:['''
 
-                        for k in range((len(now_banner) - 1) // 2):
-                            try:
-                                if int(now_banner[2 * k + 1]) != 0:
-                                    command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{now_banner[2 * k + 2]}}},"
-                            except IndexError:
-                                pass
-                        command += f"]}}"
+                            for k in range((len(now_banner) - 1) // 2):
+                                try:
+                                    if int(now_banner[2 * k + 1]) != 0:
+                                        command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{15 - int(now_banner[2 * k + 2])}}},"
+                                except IndexError:
+                                    pass
+                            command += f"]}}"
 
-                    command += f'''}}}},'''
+                        command += f'''}}}},'''
 
-                    if generated_num % 27 == 26:
-                        # 指令后缀
-                        command += f''']}}}}\n___________________________\n'''
+                        if generated_num % 27 == 26:
+                            # 指令后缀
+                            command += f''']}}}}\n___________________________\n'''
 
-                    generated_num += 1
-        
-        if generated_num % 27 != 0:
-            # 指令后缀
-            command += f''']}}}}\n___________________________\n'''
+                        generated_num += 1
+            if generated_num % 27 != 0:
+                # 指令后缀
+                command += f''']}}}}\n___________________________\n'''
+        elif self.ui.UtilsVersionSelectComboBox.currentIndex() == 1:  # 1.13~1.20.5
+            for i in range(DataStorage.get_instance().current_design_size[0] - 1):
+                _i = DataStorage.get_instance().current_design_size[0] - i - 1
+                for j in range(DataStorage.get_instance().current_design_size[1]):
+                    # 旗帜属性    
+                    if f"{_i}:{j}" not in DataStorage.get_instance().current_design_patterns:
+                        continue
+                    now_banner = DataStorage.get_instance().current_design_patterns[f"{_i}:{j}"].split(":")
+                    if(len(now_banner) > 13):
+                        isover6 = True
+
+                    if now_banner[0] != "16":
+                        if generated_num % 27 == 0:
+                            # 指令前缀, 缩进似乎会影响指令执行, 因此不缩进不换行
+                            command += f'''/give @p minecraft:chest{{display: {{Name: '{{"text":"{DataStorage.get_instance().current_design_name}","color":"gold"}}'}},BlockEntityTag:{{Items:['''
+
+                        command += f'''{{Slot:{generated_num % 27}b,id:"minecraft:{pattern.color_name[int(now_banner[0])]}_banner",Count:1b,tag:{{display: {{Name: '{{"text":"{_i}_{j}"}}'}},'''
+
+                        # 判断是否需要添加图案
+                        if not all(x == '0' for x in now_banner[1::2]):
+
+                            command += f'''BlockEntityTag:{{Patterns:['''
+
+                            for k in range((len(now_banner) - 1) // 2):
+                                try:
+                                    if int(now_banner[2 * k + 1]) != 0:
+                                        command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{now_banner[2 * k + 2]}}},"
+                                except IndexError:
+                                    pass
+                            command += f"]}}"
+
+                        command += f'''}}}},'''
+
+                        if generated_num % 27 == 26:
+                            # 指令后缀
+                            command += f''']}}}}\n___________________________\n'''
+
+                        generated_num += 1
+            if generated_num % 27 != 0:
+                # 指令后缀
+                command += f''']}}}}\n___________________________\n'''
+        elif self.ui.UtilsVersionSelectComboBox.currentIndex() == 2:
+            pass
+          
         # 复制剪贴板
         app = QApplication.instance()
         if not app:

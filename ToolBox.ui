@@ -561,6 +561,47 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>设计工坊</string>
    </property>
   </widget>
+  <widget class="QLabel" name="UtilsVersionSelectLabel">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>630</y>
+     <width>91</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>指令风格：</string>
+   </property>
+  </widget>
+  <widget class="QComboBox" name="UtilsVersionSelectComboBox">
+   <property name="geometry">
+    <rect>
+     <x>100</x>
+     <y>631</y>
+     <width>131</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="currentText">
+    <string>1.13+</string>
+   </property>
+   <item>
+    <property name="text">
+     <string>1.8+</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>1.13+</string>
+    </property>
+   </item>
+   <item>
+    <property name="text">
+     <string>1.20.5+</string>
+    </property>
+   </item>
+  </widget>
  </widget>
  <resources/>
  <connections/>
