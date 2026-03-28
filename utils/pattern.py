@@ -29,7 +29,19 @@ type = [
     "bts", "tts", "ld", "rd", "lud", "rud", 
     "mc", "mr", "vh", "hh", "vhr", "hhb", 
     "bo", "cbo", "gra", "gru", "bri", "flo", 
-    "cre", "sku", "moj", "glb", "pig"
+    "cre", "sku", "moj", "glb", "pig", 'gst',
+    'fow'
+]
+
+advanced_type = [
+    'no', 'square_bottom_left', 'square_bottom_right', 'square_top_left', 'square_top_right', 'stripe_bottom',
+    'stripe_top', 'stripe_left', 'stripe_right', 'stripe_center', 'stripe_middle', 'stripe_downright',
+    'stripe_downleft', 'small_stripes', 'cross', 'straight_cross', 'triangle_bottom', 'triangle_top',
+    'triangles_bottom', 'triangles_top', 'diagonal_left', 'diagonal_up_right', 'diagonal_up_left', 'diagonal_right',
+    'circle', 'rhombus', 'half_vertical', 'half_horizontal', 'half_vertical_right', 'half_horizontal_bottom',
+    'border', 'curly_border', 'gradient', 'gradient_up', 'bricks', 'flower',
+    'creeper', 'skull', 'mojang', 'globe', 'piglin', 'guster',
+    'flow'
 ]
 
 # 多键操作添加非空图案
@@ -40,7 +52,8 @@ multi_operation = [
     "azscd", "aqsed", "qezq", "czec", "zqcz", "ecqe",
     "sss", "awdxa", "qwxzq", "qedaq", "wecxw", "adcza",
     "qeczq", "qezc", "wwwx", "xxxw", "wssx", "swdxa",
-    "qezsc", "wacdz", "edazc", "wdcza", "adada"
+    "qezsc", "wacdz", "edazc", "wdcza", "adada", "wadx",
+    "sdeqz"
 ]
 # 依次判断multi_operation是否一个字符串是另一个子串
 def moj():

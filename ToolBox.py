@@ -361,8 +361,48 @@ class ToolBox(QWidget):
             if generated_num % 27 != 0:
                 # 指令后缀
                 command += f''']}}}}\n___________________________\n'''
-        elif self.ui.UtilsVersionSelectComboBox.currentIndex() == 2:
-            pass
+        elif self.ui.UtilsVersionSelectComboBox.currentIndex() == 2:  # 1.20.5+
+            # 可用指令示例 give @p chest[custom_name={text:"bbb",color:"gold"},container=[{slot:0,item:{id:"red_banner",components:{custom_name:"1_1",banner_patterns:[{pattern:"stripe_top",color:"white"}]}}}]] 1
+            for i in range(DataStorage.get_instance().current_design_size[0] - 1):
+                _i = DataStorage.get_instance().current_design_size[0] - i - 1
+                for j in range(DataStorage.get_instance().current_design_size[1]):
+                    # 旗帜属性    
+                    if f"{_i}:{j}" not in DataStorage.get_instance().current_design_patterns:
+                        continue
+                    now_banner = DataStorage.get_instance().current_design_patterns[f"{_i}:{j}"].split(":")
+                    if(len(now_banner) > 13):
+                        isover6 = True
+
+                    if now_banner[0] != "16":
+                        if generated_num % 27 == 0:
+                            # 指令前缀
+                            command += f'''/give @p chest[custom_name={{text:"{DataStorage.get_instance().current_design_name}",color:"gold"}},container=['''
+
+                        command += f'''{{slot:{generated_num % 27},item:{{id:"{pattern.color_name[int(now_banner[0])]}_banner",components:{{custom_name:"{_i}_{j}"'''
+
+                        # 判断是否需要添加图案
+                        if not all(x == '0' for x in now_banner[1::2]):
+                            command += f''',banner_patterns:['''
+                            
+                            for k in range((len(now_banner) - 1) // 2):
+                                try:
+                                    if int(now_banner[2 * k + 1]) != 0:
+                                        command += f"{{pattern:'{pattern.advanced_type[int(now_banner[2 * k + 1])]}',color:{pattern.color_name[int(now_banner[2 * k + 2])]}}},"
+                                except IndexError:
+                                    pass
+                            command += f"]"
+                        
+                        command += f'''}}}}}},'''  # 关闭components、item和slot
+
+                        if generated_num % 27 == 26:
+                            # 指令后缀
+                            command += f''']]\n___________________________\n'''
+
+                        generated_num += 1
+
+            if generated_num % 27 != 0:
+                # 指令后缀
+                command += f''']]\n___________________________\n'''
           
         # 复制剪贴板
         app = QApplication.instance()
