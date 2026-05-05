@@ -56,12 +56,14 @@ class ToolBox(QWidget):
             self.ui.DesignLabel, self.ui.DesignNameHintLabel, self.ui.DesignNameText, self.ui.DesignSelectHintLabel, self.ui.DesignSelectComboBox, self.ui.DesignSearchButton, self.ui.DesignSelectButton, self.ui.DesignRowHintLabel, self.ui.DesignRowSpinBox, self.ui.DesignColumnHintLabel, self.ui.DesignColumnSpinBox,
             self.ui.ViewLabel, self.ui.ViewPaddingCheckBox, self.ui.ViewZoomLabel, self.ui.ViewZoomUpButton, self.ui.ViewZoomDownButton, self.ui.ViewRealtimeDisplayCheckBox,
             self.ui.ViewBackgroundColorLabel, self.ui.ViewBackgroundRedSchollbar, self.ui.ViewBackgroundGreenSchollbar, self.ui.ViewBackgroundBlueSchollbar,
-            self.ui.UtilsLabel, self.ui.UtilsDyeCalcButton, self.ui.UtilsGenCommandButton, self.ui.UtilsShortCutButton, self.ui.UtilsAuthorButton, self.ui.UtilsUpdateButton, self.ui.UtilsShareHubButton, self.ui.UtilsVersionSelectLabel, self.ui.UtilsVersionSelectComboBox,
+            self.ui.UtilsLabel, self.ui.UtilsDyeCalcButton, self.ui.UtilsGenCommandButton, self.ui.UtilsShortCutButton, self.ui.UtilsAuthorButton, self.ui.UtilsUpdateButton, self.ui.UtilsShareHubButton,
+            self.ui.VersionLabel, self.ui.VersionCmdSelectLabel, self.ui.VersionCmdSelectComboBox, self.ui.VersionPatternSelectLabel, self.ui.VersionPatternSelectComboBox,
             self.ui.KeyShow
         ]
         self.adaptive_manager = AdaptiveManager.AdaptiveManager(self, self.adaptive_components)
 
-        self.ui.UtilsVersionSelectComboBox.setCurrentIndex(1)
+        self.ui.VersionCmdSelectComboBox.setCurrentIndex(1)
+        self.ui.VersionPatternSelectComboBox.setCurrentIndex(2)
         
     def resizeEvent(self, a0):
         super().resizeEvent(a0)
@@ -278,8 +280,9 @@ class ToolBox(QWidget):
         command = ""
         generated_num = 0
         isover6 = False  # 是否有>6次染色的旗帜
+        isskip = False  # 是否有跳过的图案
 
-        if self.ui.UtilsVersionSelectComboBox.currentIndex() == 0:  # 1.8~1.13
+        if self.ui.VersionCmdSelectComboBox.currentIndex() == 0:  # 1.8~1.13
             for i in range(DataStorage.get_instance().current_design_size[0] - 1):
                 _i = DataStorage.get_instance().current_design_size[0] - i - 1
                 for j in range(DataStorage.get_instance().current_design_size[1]):
@@ -305,7 +308,10 @@ class ToolBox(QWidget):
                             for k in range((len(now_banner) - 1) // 2):
                                 try:
                                     if int(now_banner[2 * k + 1]) != 0:
-                                        command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{15 - int(now_banner[2 * k + 2])}}},"
+                                        if pattern.type_support_version[int(now_banner[2 * k + 1])] <= self.ui.VersionPatternSelectComboBox.currentIndex():
+                                            command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{15 - int(now_banner[2 * k + 2])}}},"
+                                        else:
+                                            isskip = True
                                 except IndexError:
                                     pass
                             command += f"]}}"
@@ -320,7 +326,7 @@ class ToolBox(QWidget):
             if generated_num % 27 != 0:
                 # 指令后缀
                 command += f''']}}}}\n___________________________\n'''
-        elif self.ui.UtilsVersionSelectComboBox.currentIndex() == 1:  # 1.13~1.20.5
+        elif self.ui.VersionCmdSelectComboBox.currentIndex() == 1:  # 1.13~1.20.5
             for i in range(DataStorage.get_instance().current_design_size[0] - 1):
                 _i = DataStorage.get_instance().current_design_size[0] - i - 1
                 for j in range(DataStorage.get_instance().current_design_size[1]):
@@ -344,9 +350,12 @@ class ToolBox(QWidget):
                             command += f'''BlockEntityTag:{{Patterns:['''
 
                             for k in range((len(now_banner) - 1) // 2):
-                                try:
-                                    if int(now_banner[2 * k + 1]) != 0:
-                                        command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{now_banner[2 * k + 2]}}},"
+                                try:                                    
+                                    if int(now_banner[2 * k + 1]) != 0 :
+                                        if pattern.type_support_version[int(now_banner[2 * k + 1])] <= self.ui.VersionPatternSelectComboBox.currentIndex():
+                                            command += f"{{Pattern:\"{pattern.type[int(now_banner[2 * k + 1])]}\",Color:{now_banner[2 * k + 2]}}},"
+                                        else:
+                                            isskip = True
                                 except IndexError:
                                     pass
                             command += f"]}}"
@@ -361,7 +370,7 @@ class ToolBox(QWidget):
             if generated_num % 27 != 0:
                 # 指令后缀
                 command += f''']}}}}\n___________________________\n'''
-        elif self.ui.UtilsVersionSelectComboBox.currentIndex() == 2:  # 1.20.5+
+        elif self.ui.VersionCmdSelectComboBox.currentIndex() == 2:  # 1.20.5+
             # 可用指令示例 give @p chest[custom_name={text:"bbb",color:"gold"},container=[{slot:0,item:{id:"red_banner",components:{custom_name:"1_1",banner_patterns:[{pattern:"stripe_top",color:"white"}]}}}]] 1
             for i in range(DataStorage.get_instance().current_design_size[0] - 1):
                 _i = DataStorage.get_instance().current_design_size[0] - i - 1
@@ -387,7 +396,10 @@ class ToolBox(QWidget):
                             for k in range((len(now_banner) - 1) // 2):
                                 try:
                                     if int(now_banner[2 * k + 1]) != 0:
-                                        command += f"{{pattern:'{pattern.advanced_type[int(now_banner[2 * k + 1])]}',color:{pattern.color_name[int(now_banner[2 * k + 2])]}}},"
+                                        if pattern.type_support_version[int(now_banner[2 * k + 1])] <= self.ui.VersionPatternSelectComboBox.currentIndex():
+                                            command += f"{{pattern:'{pattern.advanced_type[int(now_banner[2 * k + 1])]}',color:{pattern.color_name[int(now_banner[2 * k + 2])]}}},"
+                                        else:
+                                            isskip = True
                                 except IndexError:
                                     pass
                             command += f"]"
@@ -414,6 +426,8 @@ class ToolBox(QWidget):
         text = f'已复制指令到剪贴板，共{(generated_num - 1) // 27 + 1}条'
         if isover6:
             text += '，存在大于6次染色的旗帜'
+        if isskip:
+            text += '，已自动忽略当前版本不支持的图案'
         QMessageBox.information(self, '生成成功！', text)
 
     def CalculateDesignDye(self):

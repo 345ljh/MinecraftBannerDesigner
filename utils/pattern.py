@@ -44,6 +44,17 @@ advanced_type = [
     'flow'
 ]
 
+type_support_version = [  # 图案支持的最低版本(按照Toolbox中图案版本ComboBox下标)
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 1,
+    1, 1, 1, 1, 2, 3,
+    3
+]
+
 # 多键操作添加非空图案
 multi_operation = [
     "none", "zzz", "ccc", "qqq", "eee", "zxc",
