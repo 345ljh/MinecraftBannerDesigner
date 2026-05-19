@@ -1,22 +1,25 @@
 import cv2
+import numpy as np
+from PIL import Image
+import os
 
 color = {
-    "white": [239, 239, 239],
-    "orange": [239, 124, 28],
-    "magenta": [216, 84, 205],
-    "light_blue": [68, 194, 236],
-    "yellow": [227, 191, 66],
-    "lime": [126, 197, 31],
-    "pink": [241, 134, 164],
-    "gray": [69, 77, 80],
-    "light_gray": [169, 169, 169],
-    "cyan": [24, 169, 169],
-    "purple": [147, 54, 198],
-    "blue": [65, 74, 184],
-    "brown": [142, 91,54],
-    "green": [101, 134, 24],
-    "red": [191, 50, 40],
-    "black": [30, 30, 30],
+    "white": [249, 255, 254],
+    "orange": [249, 128, 29],
+    "magenta": [199, 78, 189],
+    "light_blue": [58, 179, 218],
+    "yellow": [254, 216, 61],
+    "lime": [128, 199, 31],
+    "pink": [243, 139, 170],
+    "gray": [71, 79, 82],
+    "light_gray": [157, 157, 151],
+    "cyan": [22, 156, 156],
+    "purple": [137, 50, 184],
+    "blue": [60, 68, 170],
+    "brown": [131, 84, 50],
+    "green": [94, 124, 22],
+    "red": [176, 46, 38],
+    "black": [29, 29, 33],
     "none": [255, 255, 255]
 }
 
@@ -99,18 +102,57 @@ vertical_flip_pair = [
 ]
 
 icon = {}
+_shade_map = None
 
-def getIcon(n = ""):
-    if icon == {}:
-        for name in type:
-            image = cv2.imread("images/patterns/" + name + ".png", cv2.IMREAD_UNCHANGED)
-            # image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)[1:21, 1:21]
-            image = image[1:41, 1:21, 3]
-            icon[name] = image
+def _load_all_icons():
+    global icon, _shade_map
+    if icon:
+        return
+    img_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "images")
+    patterns_dir = os.path.join(img_dir, "patterns")
+    for name in type:
+        img_path = os.path.join(patterns_dir, name + ".png")
+        if os.path.exists(img_path):
+            try:
+                with Image.open(img_path) as img:
+                    img = img.convert("RGBA")
+                    arr = np.array(img)
+                    if arr.shape[0] >= 41 and arr.shape[1] >= 21:
+                        L = arr[1:41, 1:21, 0].astype(np.float32) / 255.0
+                        A = arr[1:41, 1:21, 3].astype(np.float32) / 255.0
+                        icon[name] = (L, A)
+            except Exception:
+                pass
+    base_path = os.path.join(img_dir, "base.png")
+    if os.path.exists(base_path):
+        try:
+            with Image.open(base_path) as img:
+                base_arr = np.array(img.convert("RGBA"))
+                if base_arr.shape[0] >= 41 and base_arr.shape[1] >= 21:
+                    _shade_map = base_arr[1:41, 1:21, 0].astype(np.float32) / 255.0
+        except Exception:
+            pass
+    if _shade_map is None:
+        _shade_map = np.ones((40, 20), dtype=np.float32)
+
+def getIcon(n=""):
+    _load_all_icons()
     if n == "":
-        return icon
+        return {k: (v[1] * 255).astype(np.uint8) for k, v in icon.items()}
     else:
+        if n in icon:
+            return (icon[n][1] * 255).astype(np.uint8)
+        return None
+
+def getIconData(n):
+    _load_all_icons()
+    if n in icon:
         return icon[n]
+    return None
+
+def getShadeMap():
+    _load_all_icons()
+    return _shade_map
 
 if __name__ == "__main__":
     named_window = cv2.namedWindow("aaa")

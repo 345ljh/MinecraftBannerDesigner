@@ -3,6 +3,7 @@ QSizePolicy, QPushButton, QFileDialog, QApplication, QMessageBox)
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QPainter, QPen, QColor, QPixmap, QImage, QKeySequence
 import sys, os
+import numpy as np
 import PIL
 import utils.pattern as pattern
 import utils.DataStorage as DataStorage
@@ -64,30 +65,47 @@ class DesignPreviewerWidget(QWidget):
                     if p[0] == "16":
                         continue
                     
-                    # 绘制背景矩形
-                    bg_color = QColor(*pattern.color[pattern.color_name[int(p[0])]])
-                    painter.fillRect(x_offset, y_offset, self.grid_size, 2 * self.grid_size, bg_color)
-                    
-                    # 绘制图案
-                    for i in range((len(p) - 1) // 2):
-                        try:
-                            color_idx = int(p[2 * i + 2])
-                            pattern_idx = int(p[2 * i + 1])
-                            
-                            icon = pattern.getIcon(pattern.type[pattern_idx])
-                            
-                            for y in range(40):
-                                for x in range(20):
-                                    pattern_color = QColor(*pattern.color[pattern.color_name[color_idx]] + [icon[y,x]])
-                                    painter.fillRect(x_offset + x * 5, y_offset + y * 5, 5, 5, pattern_color)
-                        except IndexError:
-                            pass
+                    banner_img = self._render_banner_data(p)
+                    if banner_img is not None:
+                        h, w, ch = banner_img.shape
+                        bytes_per_line = ch * w
+                        qimg = QImage(banner_img.tobytes(), w, h, bytes_per_line, QImage.Format_RGB888)
+                        pixmap = QPixmap.fromImage(qimg).scaled(
+                            self.grid_size, 2 * self.grid_size, Qt.KeepAspectRatio, Qt.FastTransformation
+                        )
+                        painter.drawPixmap(x_offset, y_offset, pixmap)
 
         # 标注当前旗帜位置
         painter.setPen(QPen(QColor(*[255 - i for i in DataStorage.get_instance().background_color]), 3))
         painter.drawRect(int(round((self.grid_size + extra_offset_x) * self.edit_banner_pos[1] + extra_offset_x / 2, 0)),
             int(round((self.grid_size + extra_offset_y) * (DataStorage.get_instance().current_design_size[0] - self.edit_banner_pos[0] - 1), 0)),
                          round(self.grid_size), round(self.grid_size * 2))
+
+    def _render_banner_data(self, p):
+        shade_map = pattern.getShadeMap()
+        image = np.ones((40, 20, 3), dtype=np.float32)
+        bg_color = pattern.color[pattern.color_name[int(p[0])]]
+        image[:, :, 0] = bg_color[0] / 255.0
+        image[:, :, 1] = bg_color[1] / 255.0
+        image[:, :, 2] = bg_color[2] / 255.0
+        shade_3d = shade_map[:, :, np.newaxis]
+        image = image * shade_3d
+        for i in range((len(p) - 1) // 2):
+            try:
+                color_idx = int(p[2 * i + 2])
+                pattern_idx = int(p[2 * i + 1])
+                pattern_name = pattern.type[pattern_idx]
+                icon_data = pattern.getIconData(pattern_name)
+                if icon_data is not None:
+                    L, A = icon_data
+                    pc = np.array(pattern.color[pattern.color_name[color_idx]], dtype=np.float32) / 255.0
+                    L_3d = L[:, :, np.newaxis]
+                    A_3d = A[:, :, np.newaxis]
+                    image = image * (1 - A_3d) + (L_3d * pc) * A_3d
+            except IndexError:
+                pass
+        image = np.clip(image * 255, 0, 255).astype(np.uint8)
+        return image
 
     # 鼠标点击响应
     def mousePressEvent(self, event):

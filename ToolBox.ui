@@ -568,7 +568,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
    <property name="geometry">
     <rect>
      <x>20</x>
-     <y>670</y>
+     <y>730</y>
      <width>91</width>
      <height>31</height>
     </rect>
@@ -581,7 +581,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
    <property name="geometry">
     <rect>
      <x>110</x>
-     <y>671</y>
+     <y>731</y>
      <width>221</width>
      <height>31</height>
     </rect>
@@ -609,7 +609,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
    <property name="geometry">
     <rect>
      <x>20</x>
-     <y>720</y>
+     <y>780</y>
      <width>91</width>
      <height>31</height>
     </rect>
@@ -622,7 +622,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
    <property name="geometry">
     <rect>
      <x>110</x>
-     <y>720</y>
+     <y>780</y>
      <width>221</width>
      <height>31</height>
     </rect>
@@ -658,7 +658,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>620</y>
+     <y>680</y>
      <width>311</width>
      <height>51</height>
     </rect>
@@ -676,6 +676,19 @@ li.checked::marker { content: &quot;\2612&quot;; }
    </property>
    <property name="text">
     <string>版本适配  ❓</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="UtilsToTextButton">
+   <property name="geometry">
+    <rect>
+     <x>30</x>
+     <y>630</y>
+     <width>101</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>文本导出</string>
    </property>
   </widget>
  </widget>

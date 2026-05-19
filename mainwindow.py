@@ -1,9 +1,7 @@
-from PyQt5.QtWidgets import (QApplication, QWidget, QGridLayout, QScrollArea, QVBoxLayout,
-QSizePolicy, QPushButton, QFileDialog, QApplication, QMessageBox)
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtGui import QPainter, QPen, QColor, QPixmap, QImage, QKeySequence, QIcon, QFontDatabase
-import sys, os, psutil
-import PIL
+from PyQt5.QtWidgets import *
+from PyQt5.QtGui import *
+from PyQt5.QtCore import *
+import sys, os
 
 import ToolBox, SingleBannerDesigner, DesignPreviewer
 import utils.AdaptiveManager as AdaptiveManager
@@ -183,6 +181,8 @@ class MainWindow(QWidget):
         # 应用样式表到整个应用
         import utils.stylesheet
         self.setStyleSheet(utils.stylesheet.style_sheet)
+        for line_edit in self.findChildren(QLineEdit):
+            self.line_edit.document().setDefaultFont(QFont(pix_font_family))
 
     def DesignDisplay(self):
         '''渲染加载的设计'''

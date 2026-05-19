@@ -1,7 +1,8 @@
-from PyQt5.QtWidgets import (QApplication, QLabel, QWidget, QVBoxLayout, QSizePolicy)
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtGui import QPainter, QPen, QColor, QStandardItemModel, QStandardItem
+from PyQt5.QtWidgets import *
+from PyQt5.QtGui import *
+from PyQt5.QtCore import *
 import sys
+import numpy as np
 
 import ui_single_banner_designer
 import PatternSelector
@@ -28,31 +29,41 @@ class BannerDisplayer(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
-        
-        # 绘制背景
-        painter.fillRect(self.rect(), self.background_color)
-
-        # 绘制图案
-        grid_y = self.height() / 40
-        grid_x = self.width() / 20
-
-        for index in range(len(self.patterns_data)):
-            r, g, b, a = QColor(*pattern.color[self.patterns_data[index][0]]).getRgb()
-            style_index = self.patterns_data[index][1]
-
-            for y in range(40):
-                for x in range(20):
-                    color = QColor(r, g, b, pattern.getIcon(pattern.type[style_index])[y, x])
-                    painter.fillRect(round(x * grid_x), round(y * grid_y), 
-                                     round((x + 1) * grid_x) - round(x * grid_x),
-                                     round((y + 1) * grid_y) - round(y * grid_y), color)  # 消除非整数网格
-            
-        
-        # 绘制边框
+        banner_img = self._render_banner()
+        if banner_img is not None:
+            h, w, ch = banner_img.shape
+            bytes_per_line = ch * w
+            qimg = QImage(banner_img.tobytes(), w, h, bytes_per_line, QImage.Format_RGB888)
+            pixmap = QPixmap.fromImage(qimg).scaled(
+                self.width(), self.height(), Qt.KeepAspectRatio, Qt.FastTransformation
+            )
+            painter.drawPixmap(self.rect(), pixmap)
         painter.setPen(QPen(QColor(0, 0, 0), 1))
         painter.drawRect(0, 0, self.width(), self.height())
-        
         painter.end()
+
+    def _render_banner(self):
+        shade_map = pattern.getShadeMap()
+        image = np.ones((40, 20, 3), dtype=np.float32)
+        r, g, b, _ = self.background_color.getRgb()
+        image[:, :, 0] = r / 255.0
+        image[:, :, 1] = g / 255.0
+        image[:, :, 2] = b / 255.0
+        shade_3d = shade_map[:, :, np.newaxis]
+        image = image * shade_3d
+        for index in range(len(self.patterns_data)):
+            r, g, b = pattern.color[self.patterns_data[index][0]]
+            style_index = self.patterns_data[index][1]
+            pattern_name = pattern.type[style_index]
+            icon_data = pattern.getIconData(pattern_name)
+            if icon_data is not None:
+                L, A = icon_data
+                pc = np.array([r / 255.0, g / 255.0, b / 255.0], dtype=np.float32)
+                L_3d = L[:, :, np.newaxis]
+                A_3d = A[:, :, np.newaxis]
+                image = image * (1 - A_3d) + (L_3d * pc) * A_3d
+        image = np.clip(image * 255, 0, 255).astype(np.uint8)
+        return image
 
 
 class SingleBannerDesigner(QWidget):
@@ -116,11 +127,9 @@ class SingleBannerDesigner(QWidget):
         self.ui.HorizonalFlipButton.clicked.connect(self.HorizonalFlip)
         self.ui.VerticalFlipButton.clicked.connect(self.VerticalFlip)
 
-        self.adaptive_components = [
-            self.banner_displayer, self.ui.BannerColorLabel, self.ui.BannerColorComboBox, self.ui.scrollArea,
-            self.ui.AddButton, self.ui.ClearButton, self.ui.CopyButton, self.ui.PasteButton, self.ui.HorizonalFlipButton, self.ui.VerticalFlipButton,
-            self.ui.UndoButton, self.ui.RedoButton, self.ui.UpdateButton
-        ]
+        self.adaptive_components = [self.banner_displayer] + self.findChildren(QLabel) \
+         + self.findChildren(QPushButton) + self.findChildren(QComboBox) + self.findChildren(QScrollArea) \
+         + self.findChildren(QCheckBox) + self.findChildren(QScrollBar)
         self.adaptive_manager = AdaptiveManager.AdaptiveManager(self, self.adaptive_components)
     
     def resizeEvent(self, a0):

@@ -1,6 +1,6 @@
-from PyQt5.QtWidgets import (QApplication, QWidget, QGridLayout, QScrollArea, QVBoxLayout,
-QSizePolicy, QPushButton, QFileDialog, QApplication, QMessageBox)
-from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import *
+from PyQt5.QtGui import *
+from PyQt5.QtCore import *
 import sys, os
 
 import ui_toolbox
@@ -8,6 +8,7 @@ import utils.AdaptiveManager as AdaptiveManager
 import utils.pattern as pattern
 import utils.DataStorage as DataStorage
 import utils.tools as tools
+# import HintPlayer, ShareHub, BannerToText
 import HintPlayer, ShareHub
 
 zoom_level_to_factor = [25,33,50,67,75,80,90,100,110,125,150,175,200,250,300,400,500]
@@ -48,18 +49,13 @@ class ToolBox(QWidget):
         self.ui.ViewBackgroundBlueSchollbar.valueChanged.connect(self.SetBackgroundColor)
         self.ui.UtilsShortCutButton.clicked.connect(self.__openHintPlayer)
         self.ui.UtilsShareHubButton.clicked.connect(self.__openShareHub)
+        # self.ui.UtilsToTextButton.clicked.connect(self.__openBannerToText)
         self.ui.UtilsUpdateButton.clicked.connect(self.CheckUpdate)
         self.ui.UtilsAuthorButton.clicked.connect(self.ShowAuthorInfo)
 
-        self.adaptive_components = [
-            self.ui.FileLabel, self.ui.FilePathText, self.ui.FileLoadButton, self.ui.FileSaveButton,
-            self.ui.DesignLabel, self.ui.DesignNameHintLabel, self.ui.DesignNameText, self.ui.DesignSelectHintLabel, self.ui.DesignSelectComboBox, self.ui.DesignSearchButton, self.ui.DesignSelectButton, self.ui.DesignRowHintLabel, self.ui.DesignRowSpinBox, self.ui.DesignColumnHintLabel, self.ui.DesignColumnSpinBox,
-            self.ui.ViewLabel, self.ui.ViewPaddingCheckBox, self.ui.ViewZoomLabel, self.ui.ViewZoomUpButton, self.ui.ViewZoomDownButton, self.ui.ViewRealtimeDisplayCheckBox,
-            self.ui.ViewBackgroundColorLabel, self.ui.ViewBackgroundRedSchollbar, self.ui.ViewBackgroundGreenSchollbar, self.ui.ViewBackgroundBlueSchollbar,
-            self.ui.UtilsLabel, self.ui.UtilsDyeCalcButton, self.ui.UtilsGenCommandButton, self.ui.UtilsShortCutButton, self.ui.UtilsAuthorButton, self.ui.UtilsUpdateButton, self.ui.UtilsShareHubButton,
-            self.ui.VersionLabel, self.ui.VersionCmdSelectLabel, self.ui.VersionCmdSelectComboBox, self.ui.VersionPatternSelectLabel, self.ui.VersionPatternSelectComboBox,
-            self.ui.KeyShow
-        ]
+        self.adaptive_components = self.findChildren(QTextEdit) + self.findChildren(QLabel) \
+         + self.findChildren(QPushButton) + self.findChildren(QComboBox) + self.findChildren(QSpinBox) \
+         + self.findChildren(QCheckBox) + self.findChildren(QScrollBar) + self.findChildren(QLineEdit)
         self.adaptive_manager = AdaptiveManager.AdaptiveManager(self, self.adaptive_components)
 
         self.ui.VersionCmdSelectComboBox.setCurrentIndex(1)
@@ -94,6 +90,16 @@ class ToolBox(QWidget):
         else:
             self.share_hub.raise_()  # 如果窗口已存在，将其提到最前
             self.share_hub.activateWindow()
+
+    # def __openBannerToText(self):
+    #     """打开文本生成窗口"""
+    #     self.banner_to_text = None
+    #     if self.banner_to_text is None or not self.banner_to_text.isVisible():
+    #         self.banner_to_text = BannerToText.BannerToText()
+    #         self.banner_to_text.show()
+    #     else:
+    #         self.banner_to_text.raise_()  # 如果窗口已存在，将其提到最前
+    #         self.banner_to_text.activateWindow()
 
     def OpenFile(self):
         path, _ = QFileDialog.getSaveFileName(self, "选择旗帜文件", "", "旗帜文件(*.banner)")
