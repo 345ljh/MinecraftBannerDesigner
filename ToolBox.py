@@ -8,8 +8,7 @@ import utils.AdaptiveManager as AdaptiveManager
 import utils.pattern as pattern
 import utils.DataStorage as DataStorage
 import utils.tools as tools
-# import HintPlayer, ShareHub, BannerToText
-import HintPlayer, ShareHub
+import HintPlayer, ShareHub, BannerToText
 
 zoom_level_to_factor = [25,33,50,67,75,80,90,100,110,125,150,175,200,250,300,400,500]
 
@@ -49,7 +48,7 @@ class ToolBox(QWidget):
         self.ui.ViewBackgroundBlueSchollbar.valueChanged.connect(self.SetBackgroundColor)
         self.ui.UtilsShortCutButton.clicked.connect(self.__openHintPlayer)
         self.ui.UtilsShareHubButton.clicked.connect(self.__openShareHub)
-        # self.ui.UtilsToTextButton.clicked.connect(self.__openBannerToText)
+        self.ui.UtilsToTextButton.clicked.connect(self.__openBannerToText)
         self.ui.UtilsUpdateButton.clicked.connect(self.CheckUpdate)
         self.ui.UtilsAuthorButton.clicked.connect(self.ShowAuthorInfo)
 
@@ -91,15 +90,15 @@ class ToolBox(QWidget):
             self.share_hub.raise_()  # 如果窗口已存在，将其提到最前
             self.share_hub.activateWindow()
 
-    # def __openBannerToText(self):
-    #     """打开文本生成窗口"""
-    #     self.banner_to_text = None
-    #     if self.banner_to_text is None or not self.banner_to_text.isVisible():
-    #         self.banner_to_text = BannerToText.BannerToText()
-    #         self.banner_to_text.show()
-    #     else:
-    #         self.banner_to_text.raise_()  # 如果窗口已存在，将其提到最前
-    #         self.banner_to_text.activateWindow()
+    def __openBannerToText(self):
+        """打开文本生成窗口"""
+        self.banner_to_text = None
+        if self.banner_to_text is None or not self.banner_to_text.isVisible():
+            self.banner_to_text = BannerToText.BannerToText()
+            self.banner_to_text.show()
+        else:
+            self.banner_to_text.raise_()  # 如果窗口已存在，将其提到最前
+            self.banner_to_text.activateWindow()
 
     def OpenFile(self):
         path, _ = QFileDialog.getSaveFileName(self, "选择旗帜文件", "", "旗帜文件(*.banner)")

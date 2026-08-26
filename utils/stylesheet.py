@@ -29,9 +29,7 @@ QPushButton {
     border-left-color: #aaaaaa;
     border-right-color: #565656;
     border-bottom-color: #565656;
-
     text-align: center;
-    text-shadow: 2px 2px 0px #000000;
 }
 
 /* 按钮悬停效果 */
@@ -58,13 +56,11 @@ QPushButton:disabled {
     background-color: #5a5a5a;
     color: #a0a0a0;
     border-color: #4a4a4a;
-    text-shadow: none;
 }
 
 /* 标签样式 */
 QLabel {
     color: #3f3f3f;
-    text-shadow: 2px 2px 0px #000000;
     border: none;
 }
 
@@ -100,8 +96,6 @@ QComboBox {
     border-right-color: #5a5a5a;
     border-bottom-color: #5a5a5a;
     border-radius: 0px;
-
-    text-shadow: 1px 1px 0px #000000;
 }
 
 QComboBox::drop-down {
@@ -130,8 +124,6 @@ QComboBox::add-line, QComboBox::sub-line {
 QCheckBox {
     spacing: 6px;
     color: #3f3f3f;
-
-    text-shadow: 1px 1px 0px #000000;
 }
 
 QCheckBox::indicator {
@@ -157,8 +149,6 @@ QCheckBox::indicator:hover {
 QRadioButton {
     spacing: 6px;
     color: #3f3f3f;
-
-    text-shadow: 1px 1px 0px #000000;
 }
 
 QRadioButton::indicator {
@@ -242,8 +232,6 @@ QSpinBox {
     border-right-color: #5a5a5a;
     border-bottom-color: #5a5a5a;
     border-radius: 0px;
-
-    text-shadow: 1px 1px 0px #000000;
 }
 
 /* 输入框获得焦点时的效果 */
@@ -255,9 +243,7 @@ QSpinBox:focus {
 
 /* 分组框 - 类似Minecraft界面中的分组 */
 QGroupBox {
-
     color: #ffff55;
-    text-shadow: 2px 2px 0px #000000;
     border: 4px solid;
     border-top-color: #5a5a5a;
     border-left-color: #5a5a5a;
@@ -301,8 +287,6 @@ QTabBar::tab {
     border-bottom-color: transparent;
     padding: 6px 12px;
     margin-right: 2px;
-
-    text-shadow: 1px 1px 0px #000000;
 }
 
 QTabBar::tab:selected {
@@ -326,9 +310,7 @@ QProgressBar {
     border: 2px solid #4a4a4a;
     border-radius: 0px;
     text-align: center;
-
     color: #3f3f3f;
-    text-shadow: 1px 1px 0px #000000;
 }
 
 QProgressBar::chunk {
@@ -414,10 +396,8 @@ QTableWidget::item:selected {
 QHeaderView::section {
     background-color: #5a5a5a;
     color: #3f3f3f;
-
     padding: 4px;
     border: 2px solid #4a4a4a;
-    text-shadow: 1px 1px 0px #000000;
 }
 
 /* 工具提示 */

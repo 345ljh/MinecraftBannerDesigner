@@ -92,10 +92,6 @@ class SingleBannerDesigner(QWidget):
             item.setForeground(gray >= 128 and QColor(0, 0, 0) or QColor(255, 255, 255))
             model.appendRow(item)
 
-        item = QStandardItem("no banner")
-        item.setBackground(QColor(230, 230, 230))
-        item.setForeground(QColor(0, 0, 0))
-        model.appendRow(item)
 
         # 底色选项
         self.ui.BannerColorComboBox.setModel(model)
@@ -154,9 +150,15 @@ class SingleBannerDesigner(QWidget):
                     self.banner_displayer = BannerDisplayer(parent)
                     
                     # 复制属性
-                    self.banner_displayer.setMinimumSize(old_widget.minimumSize())
-                    self.banner_displayer.setMaximumSize(old_widget.maximumSize())
-                    self.banner_displayer.setSizePolicy(old_widget.sizePolicy())
+                    min_size = old_widget.minimumSize()
+                    max_size = old_widget.maximumSize()
+                    min_width = max(min_size.width(), 1)
+                    min_height = max(min_size.height(), 1)
+                    max_width = max(max_size.width(), 1) if max_size.width() > 0 else 16777215
+                    max_height = max(max_size.height(), 1) if max_size.height() > 0 else 16777215
+                    print(min_width, min_height)
+                    self.banner_displayer.setMinimumSize(min_width, min_height)
+                    self.banner_displayer.setMaximumSize(max_width, max_height)
                     
                     # 替换控件
                     layout.replaceWidget(old_widget, self.banner_displayer)

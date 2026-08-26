@@ -80,6 +80,8 @@ class DesignPreviewerWidget(QWidget):
         painter.drawRect(int(round((self.grid_size + extra_offset_x) * self.edit_banner_pos[1] + extra_offset_x / 2, 0)),
             int(round((self.grid_size + extra_offset_y) * (DataStorage.get_instance().current_design_size[0] - self.edit_banner_pos[0] - 1), 0)),
                          round(self.grid_size), round(self.grid_size * 2))
+        
+        painter.end()
 
     def _render_banner_data(self, p):
         shade_map = pattern.getShadeMap()

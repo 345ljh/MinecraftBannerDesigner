@@ -248,7 +248,7 @@ class Ui_ToolBox(object):
         self.VersionPatternSelectComboBox.setItemText(2, _translate("ToolBox", "20w15a/1.16+"))
         self.VersionPatternSelectComboBox.setItemText(3, _translate("ToolBox", "24w11a/1.20.5+"))
         self.VersionLabel.setToolTip(_translate("ToolBox", "<html><head/><body><p>请选择<span style=\" font-weight:700;\">不高于</span>你的Minecraft版本的<span style=\" font-weight:700;\">最高</span>选项。</p><p>指令风格：匹配目标版本的/give指令。</p><p>图案版本：若特殊图案（如苦力怕、地球）在目标版本中未加入，导出时会自动忽略相应图案。</p><p>例如指令导出到1.16.5版本，请选择指令风格【1.13+】，图案版本【1.16+】。</p><p>其中涡流（Flow）与旋风（Guster）在24w11a/1.20.5为实验性内容，在24w18a/1.21为正式内容。</p></body></html>"))
-        self.VersionLabel.setText(_translate("ToolBox", "版本适配  ❓"))
+        self.VersionLabel.setText(_translate("ToolBox", "版本适配  [?]"))
         self.UtilsToTextButton.setText(_translate("ToolBox", "文本导出"))
 
 

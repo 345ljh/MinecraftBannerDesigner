@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 from PIL import Image
-import os
+import os, sys
 
 color = {
     "white": [249, 255, 254],
@@ -108,7 +108,21 @@ def _load_all_icons():
     global icon, _shade_map
     if icon:
         return
-    img_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "images")
+    
+    def resource_path(relative_path):
+        """获取资源的绝对路径，始终从exe所在目录加载"""
+        if getattr(sys, 'frozen', False):
+            # 打包后的环境，获取exe所在目录
+            base_path = os.path.dirname(sys.executable)
+        else:
+            # 开发环境，获取当前文件所在目录
+            base_path = os.path.dirname(os.path.abspath(__file__))
+        
+        return os.path.join(base_path, relative_path)
+    
+    img_dir = resource_path(os.path.join("..", "images"))  # 开发使用
+    # img_dir = resource_path("images")  # 导出exe使用
+
     patterns_dir = os.path.join(img_dir, "patterns")
     for name in type:
         img_path = os.path.join(patterns_dir, name + ".png")

@@ -254,6 +254,52 @@ class MainWindow(QWidget):
                 self.multi_key_sequence = ""
 
 
+import os
+import sys
+from PyQt5.QtCore import qInstallMessageHandler, QtMsgType
+
+def enable_qt_debug():
+    """启用 Qt 的所有调试输出"""
+    # 设置环境变量
+    os.environ["QT_LOGGING_RULES"] = "*.debug=true;*.warning=true"
+    os.environ["QT_DEBUG_PLUGINS"] = "1"
+    
+def custom_message_handler(mode, context, message):
+    """自定义消息处理器，在 VSCode 中显示详细信息"""
+    import inspect
+    
+    # 获取调用栈信息
+    frame = inspect.currentframe()
+    caller_frame = frame.f_back
+    
+    # 获取文件名和行号
+    filename = context.file or "unknown"
+    line = context.line or 0
+    
+    # 根据消息类型设置前缀
+    if mode == QtMsgType.QtDebugMsg:
+        prefix = "🔍 [DEBUG]"
+        return
+    elif mode == QtMsgType.QtInfoMsg:
+        prefix = "ℹ️ [INFO]"
+    elif mode == QtMsgType.QtWarningMsg:
+        prefix = "⚠️ [WARNING]"
+    elif mode == QtMsgType.QtCriticalMsg:
+        prefix = "💥 [CRITICAL]"
+    else:
+        prefix = "❌ [FATAL]"
+    
+    # 格式化输出（类似 Python 的错误格式）
+    print(f"{prefix} {filename}:{line} - {message}")
+    
+    # 如果是致命错误，退出
+    if mode == QtMsgType.QtFatalMsg:
+        sys.exit(1)
+
+# # 在程序开头启用
+# enable_qt_debug()
+# qInstallMessageHandler(custom_message_handler)
+
 if __name__ == '__main__':
     app = QApplication(sys.argv)
     window = MainWindow()

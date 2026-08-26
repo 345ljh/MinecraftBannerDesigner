@@ -26,7 +26,7 @@ class AdaptiveManager():
                                                     int(self.widget.width() * self.adaptive_component_ratios[i][0]),
                                                     int(self.widget.height() * self.adaptive_component_ratios[i][1]))
             font = self.adaptive_components[i].font()
-            font.setPointSize(int(self.widget.height() * self.adaptive_component_ratios[i][4]))
+            font.setPointSize(max(int(self.widget.height() * self.adaptive_component_ratios[i][4]), 1))
             self.adaptive_components[i].setFont(font)
         # 窗口固定比例
         self.widget.resize(self.widget.width(), int(self.widget.width() / self.widget_initx * self.widget_inity))
