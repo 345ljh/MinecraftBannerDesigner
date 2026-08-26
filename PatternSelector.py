@@ -124,7 +124,7 @@ class PatternSelector(QWidget):
             # 基于整个widget的宽度来计算，或者使用scrollArea的固定宽度
             available_width = self.ui.scrollArea.width() - 20  # 减去滚动条等边距
             
-            column_width = (available_width - spacing * (columns - 1)) // columns
+            column_width = max((available_width - spacing * (columns - 1)) // columns, 20)
             
             # 设置所有按钮的固定尺寸为正方形
             for button in self.pattern_buttons:

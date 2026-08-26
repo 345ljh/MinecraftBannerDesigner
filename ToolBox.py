@@ -18,7 +18,7 @@ class CommandGeneratorBase:
         self.design_size = design_size          # [width, height]
         self.patterns_dict = patterns_dict      # {"x:y": "base:pat1:col1:pat2:col2:..."}
         self.version_pattern_index = version_pattern_index  # 用于检查图案支持的版本
-        self.group_size = 27
+        self.group_size = 27  # 每箱最多27槽位
         self.generated_count = 0
         self.is_over6 = False
         self.is_skip = False
@@ -39,8 +39,10 @@ class CommandGeneratorBase:
                 if base_color == 16:
                     continue
 
-                slot = self.generated_count % self.group_size
+                slot = self.generated_count % self.group_size  # 计算当前物品的槽位
                 if slot == 0:
+                    if self.generated_count != 0:
+                        command += self.get_dividing_line()  # 非首箱开始前添加分割线
                     command += self.get_prefix()
 
                 item_str = self.format_banner_item(banner_data, slot, (i, j))
@@ -63,6 +65,10 @@ class CommandGeneratorBase:
     def get_suffix(self):
         """每组结尾的命令后缀"""
         raise NotImplementedError
+    
+    def get_dividing_line(self):
+        """每组物品之间的分割线"""
+        return f'___________________________\n'
 
     def format_banner_item(self, banner_data, slot, position):
         """生成单个旗帜物品的 NBT/组件字符串"""
@@ -74,7 +80,7 @@ class CommandGenerator1_8(CommandGeneratorBase):
         return f'/give @p minecraft:chest 1 0 {{display: {{Name: "{self.design_name}"}},BlockEntityTag:{{Items:['
 
     def get_suffix(self):
-        return f']}}}}\n___________________________\n'
+        return f']}}}}\n'
 
     def format_banner_item(self, banner_data, slot, position):
         base_id = int(banner_data[0])
@@ -106,7 +112,7 @@ class CommandGenerator1_13(CommandGeneratorBase):
         return f'/give @p minecraft:chest{{display: {{Name: \'{{"text":"{self.design_name}","color":"gold"}}\'}},BlockEntityTag:{{Items:['
 
     def get_suffix(self):
-        return f']}}}}\n___________________________\n'
+        return f']}}}}\n'
 
     def format_banner_item(self, banner_data, slot, position):
         base_id = int(banner_data[0])
@@ -138,7 +144,7 @@ class CommandGenerator1_20_5(CommandGeneratorBase):
         return f'/give @p chest[custom_name=\'{{"text":"{self.design_name}","color":"gold"}}\',container=['
 
     def get_suffix(self):
-        return f']]\n___________________________\n'
+        return f']]\n'
 
     def format_banner_item(self, banner_data, slot, position):
         base_id = int(banner_data[0])

@@ -261,8 +261,11 @@ from PyQt5.QtCore import qInstallMessageHandler, QtMsgType
 def enable_qt_debug():
     """启用 Qt 的所有调试输出"""
     # 设置环境变量
-    os.environ["QT_LOGGING_RULES"] = "*.debug=true;*.warning=true"
-    os.environ["QT_DEBUG_PLUGINS"] = "1"
+    # os.environ["QT_LOGGING_RULES"] = "*.debug=true;*.warning=true"
+    # os.environ["QT_DEBUG_PLUGINS"] = "1"
+    os.environ["QT_LOGGING_RULES"] = "*.debug=false;*.info=false;*.warning=true;*.critical=true"
+    os.environ["QT_DEBUG_PLUGINS"] = "0"  # 关闭插件调试
+
     
 def custom_message_handler(mode, context, message):
     """自定义消息处理器，在 VSCode 中显示详细信息"""
@@ -296,9 +299,9 @@ def custom_message_handler(mode, context, message):
     if mode == QtMsgType.QtFatalMsg:
         sys.exit(1)
 
-# # 在程序开头启用
-# enable_qt_debug()
-# qInstallMessageHandler(custom_message_handler)
+# 在程序开头启用
+enable_qt_debug()
+qInstallMessageHandler(custom_message_handler)
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
