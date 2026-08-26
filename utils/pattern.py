@@ -134,7 +134,7 @@ def _load_all_icons():
                     if arr.shape[0] >= 41 and arr.shape[1] >= 21:
                         L = arr[1:41, 1:21, 0].astype(np.float32) / 255.0
                         A = arr[1:41, 1:21, 3].astype(np.float32) / 255.0
-                        icon[name] = (L, A)
+                        icon[name] = (L, A)  # L, A分别读取图案灰度与透明度
             except Exception:
                 pass
     base_path = os.path.join(img_dir, "base.png")

@@ -43,7 +43,7 @@ class BannerDisplayer(QWidget):
         painter.end()
 
     def _render_banner(self):
-        shade_map = pattern.getShadeMap()
+        shade_map = pattern.getShadeMap()  # 背景图
         image = np.ones((40, 20, 3), dtype=np.float32)
         r, g, b, _ = self.background_color.getRgb()
         image[:, :, 0] = r / 255.0
@@ -61,7 +61,7 @@ class BannerDisplayer(QWidget):
                 pc = np.array([r / 255.0, g / 255.0, b / 255.0], dtype=np.float32)
                 L_3d = L[:, :, np.newaxis]
                 A_3d = A[:, :, np.newaxis]
-                image = image * (1 - A_3d) + (L_3d * pc) * A_3d
+                image = image * (1 - A_3d) + (L_3d * pc) * A_3d  # 新图 = 原图*(1-透明度) + 图案灰度*颜色*透明度
         image = np.clip(image * 255, 0, 255).astype(np.uint8)
         return image
 
