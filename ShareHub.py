@@ -260,6 +260,8 @@ class ShareHub(QWidget):
             auth = oss2.AnonymousAuth()
             bucket = oss2.Bucket(auth, 'https://oss-cn-shenzhen.aliyuncs.com', 'minecraft-banner-designer')
             path = f'{filename}.banner'
+            import os
+            os.makedirs('./Download', exist_ok=True)  # 确保Download文件夹存在
             bucket.get_object_to_file(f"banners/{path}", f"./Download/{path}")
             # 下载完成后提示完成并输出路径
             QMessageBox.information(None, '提示', f'下载完成，已保存至./Download/{path}')
