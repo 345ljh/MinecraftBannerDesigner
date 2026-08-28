@@ -261,7 +261,7 @@ class ToolBox(QWidget):
             self.banner_to_text.activateWindow()
 
     def OpenFile(self):
-        path, _ = QFileDialog.getSaveFileName(self, "选择旗帜文件", "", "旗帜文件(*.banner)")
+        path, _ = QFileDialog.getOpenFileName(self, "选择旗帜文件", "", "旗帜文件(*.banner)")
         if path:
             DataStorage.get_instance().designs = {}
             DataStorage.get_instance().filepath = path
